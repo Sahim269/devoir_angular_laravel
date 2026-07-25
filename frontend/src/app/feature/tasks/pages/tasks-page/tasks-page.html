@@ -5,7 +5,7 @@
       @if (authService.currentUser()) {
       <span>Bonjour {{ authService.currentUser()?.name }}</span>
       }
-      <button [disabled]="loading()" type="button">Déconnexion</button>
+      <button [disabled]="loading()" (click)="logout()" type="button">Déconnexion</button>
     </div>
   </header>
 
@@ -16,16 +16,16 @@
   </form>
 
   <ul>
-    @for (task of tasks(); track $index) {
+    @for (task of tasks(); track task.id) {
     <li>
       <label>
-        <input type="checkbox" [checked]="task.is_done"/>
+        <input type="checkbox" [checked]="task.is_done" (change)="toggleTaskDone(task)" />
         <strong>{{ task.title }}</strong>
       </label>
       @if (task.description) {
       <p>{{ task.description }}</p>
       }
-      <button type="button">Supprimer</button>
+      <button type="button" [disabled]="loading()" (click)="deleteTask(task.id)">Supprimer</button>
     </li>
     }
   </ul>

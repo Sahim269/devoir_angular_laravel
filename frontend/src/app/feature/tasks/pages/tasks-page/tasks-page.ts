@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { Task } from '../../models/task.model';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { Task, TaskWithData } from '../../models/task.model';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TasksService } from '../../services/tasks.service';
 import { AuthService } from '../../../../core/auth/auth.service';
@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
   templateUrl: './tasks-page.html',
   styleUrl: './tasks-page.css',
 })
-export class TasksPage {
+export class TasksPage implements OnInit {
   readonly tasks = signal<Task[]>([]);
   readonly loading = signal(false);
 
@@ -19,6 +19,11 @@ export class TasksPage {
   private readonly taskService = inject(TasksService);
   private readonly router = inject(Router);
   readonly authService = inject(AuthService);
+
+  ngOnInit() {
+    this.loadTasks();
+    console.log("Tasks:", this.tasks());
+  }
 
   readonly form = this.fb.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(255)]],
@@ -29,8 +34,8 @@ export class TasksPage {
     this.loading.set(true);
 
     this.taskService.list().subscribe({
-      next: (response: Task[]) => {
-        this.tasks.set(response)
+      next: (response: TaskWithData) => {
+        this.tasks.set(response.data);
         this.loading.set(false);
       },
       error: () => {
@@ -57,5 +62,22 @@ export class TasksPage {
       this.loading.set(false);
       this.router.navigateByUrl('/login');
     })
+  }
+
+  deleteTask(id: number) {
+    this.loading.set(true);
+
+    this.taskService.remove(id).subscribe(() => {
+      this.loading.set(false);
+      this.loadTasks();
+    })
+  }
+
+  toggleTaskDone(task: Task) {
+    this.loading.set(true);
+    this.taskService.update(task.id, { ...task, is_done: !task.is_done }).subscribe(() => {
+      this.loading.set(false);
+      this.tasks.update((tasks) => tasks.map((t) => t.id === task.id ? { ...t, is_done: !t.is_done } : t));
+    });
   }
 }

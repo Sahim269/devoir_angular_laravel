@@ -7,6 +7,10 @@ export interface Task {
   updated_at: string
 }
 
+export interface TaskWithData{
+  data: Task[];
+}
+
 export interface PaginateResponse<T> {
   data: T[];
   link: {

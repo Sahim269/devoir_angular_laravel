@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Task } from '../models/task.model';
+import { Task, TaskWithData } from '../models/task.model';
 
 interface TaskPlayload {
   title: string;
@@ -17,7 +17,7 @@ export class TasksService {
   ) { }
 
   list() {
-    return this.http.get<Task[]>('/api/tasks')
+    return this.http.get<TaskWithData>('/api/tasks')
   }
 
   create(playload: TaskPlayload) {
