@@ -1,0 +1,32 @@
+<section class="tasks-page">
+  <header>
+    <h1>Mes tâches</h1>
+    <div class="actions">
+      @if (authService.currentUser()) {
+      <span>Bonjour {{ authService.currentUser()?.name }}</span>
+      }
+      <button [disabled]="loading()" type="button">Déconnexion</button>
+    </div>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="createTask()">
+    <input type="text" formControlName="title" placeholder="Titre de la tâche" />
+    <textarea formControlName="description" placeholder="Description"></textarea>
+    <button type="submit" [disabled]="form.invalid">Ajouter</button>
+  </form>
+
+  <ul>
+    @for (task of tasks(); track $index) {
+    <li>
+      <label>
+        <input type="checkbox" [checked]="task.is_done"/>
+        <strong>{{ task.title }}</strong>
+      </label>
+      @if (task.description) {
+      <p>{{ task.description }}</p>
+      }
+      <button type="button">Supprimer</button>
+    </li>
+    }
+  </ul>
+</section>

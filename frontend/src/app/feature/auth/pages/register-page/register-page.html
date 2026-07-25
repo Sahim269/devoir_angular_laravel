@@ -1,0 +1,34 @@
+<section class="auth-page">
+  <h1>Inscription</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label>
+      Nom
+      <input type="text" formControlName="name" />
+    </label>
+
+    <label>
+      Email
+      <input type="email" formControlName="email" />
+    </label>
+
+    <label>
+      Mot de passe
+      <input type="password" formControlName="password" />
+    </label>
+
+    <label>
+      Confirmation
+      <input type="password" formControlName="password_confirmation" />
+    </label>
+
+    <button type="submit" [disabled]="form.invalid || loading()">
+      {{ loading() ? 'Création...' : 'Créer le compte' }}
+    </button>
+  </form>
+
+  @if (error()) {
+    <p>{{ error() }}</p>
+  }
+  <a routerLink="/login">J’ai déjà un compte</a>
+</section>
